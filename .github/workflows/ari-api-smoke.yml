@@ -1,0 +1,51 @@
+name: ARI independent AI smoke test
+on:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: 'Authorize up to 15 billable AI requests on synthetic data'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ari-manual-smoke
+  cancel-in-progress: false
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          node --check agent-runtime/runtime.mjs
+          node --check agent-runtime/cycle-v2.mjs
+          node --check agent-runtime/cycle-cli.mjs
+          node --check agent-runtime/smoke-gate.mjs
+          node --check agent-runtime/smoke-cli.mjs
+          node agent-runtime/smoke-cli.mjs --test
+  live:
+    if: ${{ inputs.live && github.ref == 'refs/heads/main' }}
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment: ari-live-smoke
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authorized synthetic API smoke test
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          ARI_ALLOW_BILLABLE: 'YES'
+        run: node agent-runtime/smoke-cli.mjs --live
