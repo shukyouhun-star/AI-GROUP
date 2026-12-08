@@ -12,3 +12,6 @@ Node.js 22+: node agent-runtime/smoke-cli.mjs --test. For authorized smoke only,
 
 ## Interpretation
 TEST_PASSED = control tests only. connectionPassed=true in live mode requires 7 primary + 7 cross-review + 1 H response, distinct IDs, order, and completed response status. It confirms response delivery only, not factual correctness, actual external tool execution or business/model release. Production remains blocked until independent actual tests and approval. If credentials, permissions, billing or model availability are missing, stop and report BLOCKED. Workflow installation alone is not a verified runner execution.
+
+## Safe failure diagnostics (v2.1.1)
+The smoke summary now includes requestsAttempted and allowlisted error counts by phase. It never prints API keys, raw API messages or response IDs. HTTP_401 suggests authentication failure; HTTP_403 suggests permissions; HTTP_404 can indicate model or endpoint availability; HTTP_429 can indicate rate or quota limits; network/timeout errors require connectivity diagnosis. These are diagnostic possibilities, not conclusive causes. Do not automatically retry. A new run on main is required after code updates; rerunning an old workflow uses its original commit.
