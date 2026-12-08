@@ -3,7 +3,7 @@
 The public repository contains generic review code only. GitHub-hosted runner provides an opt-in synthetic connectivity test; it is not a production host or a persistent agent service. No user project input, source, logs, API keys or research datasets are accepted by the public smoke workflow.
 
 ## Configure once (account owner)
-1. OpenAI API platform: choose a project, verify billing and permitted model; create a restricted project key. ChatGPT billing is separate. Project budget alerts are not hard spend caps. Never send keys via chat or commit them.
+1. OpenAI API platform: choose a project, verify billing and permitted model; create a restricted project key. ChatGPT billing is separate. Budget alerts alone are not hard spend caps. If available, explicitly enable the project hard limit and a dedicated key spend limit; verify the settings. See https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform. Never send keys via chat or commit them.
 2. GitHub Settings > Environments: create ari-live-smoke, restrict deployment branches to main, configure environment secret OPENAI_API_KEY and environment variable OPENAI_MODEL. Enable required reviewer if available and appropriate. Review workflow source before approving. Do not set repository-wide secrets for this example. Never enable debug logs for live runs.
 3. Actions > ARI independent AI smoke test > Run workflow > main. First keep live=false (mock tests only). For a paid test, explicitly select live=true, after confirming cost and authorization. The live step runs one cycle with a maximum of 15 API requests; no automatic retry or scheduled run. The test accepts no private data and prints only counts and status. GitHub Actions public logs are not private.
 
