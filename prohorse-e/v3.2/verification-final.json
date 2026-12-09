@@ -1,0 +1,49 @@
+{
+  "version": "3.2-research",
+  "status": "LIMITED",
+  "production_release": "BLOCKED",
+  "source_commit": "39c896799fd3c13d22552173432c5eba85ba1778",
+  "package": {
+    "name": "PROHorse_E_v32.zip",
+    "bytes": 4970740,
+    "files": 173,
+    "sha256": "45ef72d192d619b7e40423105fb864b1c6b6208f6d2440da64afb8c74d3f8c40",
+    "stored_in_github": false
+  },
+  "test_scripts": {
+    "total": 34,
+    "PASS": 20,
+    "PARTIAL": 3,
+    "NOT_RUN": 11,
+    "partial_reasons": [
+      "Flask unavailable",
+      "real PDF fixture unavailable",
+      "original hardcoded path failed; portable harness retest 10000 iterations zero exceptions"
+    ]
+  },
+  "same_day_features": {
+    "initial_exact_check": "FAIL, 1.1102230246251565e-16",
+    "correction": "previous-day cumulative shift",
+    "retest": "PASS exact equality, 1059 rows",
+    "retrained": true
+  },
+  "kra": {
+    "native_link": true,
+    "local_fixture_http_200": [
+      "1",
+      "2",
+      "3"
+    ],
+    "live_upstream": "NOT_RUN"
+  },
+  "final_archive_install": {
+    "original": "PASS",
+    "v31": "PASS",
+    "data_preserved": true
+  },
+  "test_races": 1796,
+  "model_gate": "BLOCKED; odds observation time unknown; place odds and trifecta payouts absent; no full regression or device trial",
+  "raw_data_published": false,
+  "model_weights_published": false,
+  "full_app_published": false
+}
