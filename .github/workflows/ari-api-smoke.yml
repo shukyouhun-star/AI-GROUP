@@ -1,5 +1,7 @@
 name: ARI independent AI smoke test
 on:
+  push:
+    branches: ['ari/session-agent-routing']
   workflow_dispatch:
     inputs:
       live:
@@ -29,9 +31,13 @@ jobs:
           node --check agent-runtime/cycle-cli.mjs
           node --check agent-runtime/smoke-gate.mjs
           node --check agent-runtime/smoke-cli.mjs
+          node --check agent-runtime/route-cli.mjs
+          node agent-runtime/route-cli.mjs --test
           node agent-runtime/smoke-cli.mjs --test
+          node --test agent-runtime/service/gateway.test.mjs
+          node --test agent-runtime/service/gateway-v31.test.mjs
   live:
-    if: ${{ inputs.live && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.live && github.ref == 'refs/heads/main' }}
     needs: tests
     runs-on: ubuntu-24.04
     timeout-minutes: 8

@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ARI receipt 3.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "execution_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "trace_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "agent_id": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ]
+    },
+    "process_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": [
+        "DIRECT",
+        "SELECTIVE",
+        "ORCHESTRATION"
+      ]
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "DIRECT",
+        "PLAN",
+        "PRIMARY",
+        "QC1",
+        "QC2",
+        "SYNTHESIS",
+        "COLLAB_SYNTHESIS"
+      ]
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "directive_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "directive_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registry_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "provider_model_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provider_request_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "model_response_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "input_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "output_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "final_artifact_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "input": {
+      "type": "object"
+    },
+    "output": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "token_usage": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "confirmed_cost_usd": {
+      "type": "null"
+    },
+    "cost_status": {
+      "const": "UNAVAILABLE"
+    },
+    "validation_status": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "PARTIAL",
+        "FAIL",
+        "BLOCKED"
+      ]
+    },
+    "error_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "error_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "execution_id",
+    "task_id",
+    "trace_id",
+    "agent_id",
+    "process_id",
+    "execution_mode",
+    "phase",
+    "round",
+    "directive_version",
+    "directive_hash",
+    "registry_hash",
+    "project",
+    "model_id",
+    "provider_model_id",
+    "provider_request_id",
+    "model_response_id",
+    "started_at",
+    "finished_at",
+    "input_ref",
+    "output_ref",
+    "final_artifact_ref",
+    "input",
+    "output",
+    "token_usage",
+    "confirmed_cost_usd",
+    "cost_status",
+    "validation_status",
+    "error_code",
+    "error_reason"
+  ]
+}

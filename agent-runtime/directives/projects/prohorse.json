@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    "Validate race keys, runner and finish-order uniqueness, missingness, official source provenance and payout coverage.",
+    "Use chronological train/validation/test splits; enforce pre-race availability of every feature; prevent leakage including final payouts and outcomes.",
+    "Evaluate ordered-rank probabilities, calibration, hit rate and uncertainty on untouched races; compare identical samples and simple baselines.",
+    "Compute expected return only from verified applicable payout data, costs and specified assumptions; distinguish simulation from actual returns.",
+    "Check overfitting, multiple testing, venue drift and reproducibility; do not promote unvalidated models or place bets."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "direct": [
+    "Only the requested specialist is called; produce findings and self-QC in one structured response."
+  ],
+  "selective": [
+    "Only selected specialists are called; follow dependency DAG, then self-review and cross-review another selected specialist; deterministic aggregation, no H call."
+  ],
+  "orchestration": [
+    "H plans specialist selection and dependencies; ALL includes A-G; execute primary, QC1, QC2, H synthesis, final evidence gate. H cannot replace missing specialist receipts."
+  ]
+}
