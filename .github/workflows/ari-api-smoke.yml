@@ -34,6 +34,7 @@ jobs:
           node --check agent-runtime/route-cli.mjs
           node agent-runtime/route-cli.mjs --test
           node agent-runtime/smoke-cli.mjs --test
+          node --test agent-runtime/service/gateway.test.mjs
   live:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.live && github.ref == 'refs/heads/main' }}
     needs: tests
