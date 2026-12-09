@@ -62,6 +62,7 @@ const reasons={
   DUPLICATE_RESPONSE_ID:"Repeated provider response identifier detected.",
   INCOMPLETE_RESPONSE:"Provider response was not completed or was empty.",
   INVALID_OUTPUT:"Response did not conform to the phase JSON Schema.",
+  INVALID_PHASE_INPUT:"Internal specialist request did not conform to the phase input schema.",
   RECEIPT_INCOMPLETE:"Live response lacks provider request ID, resolved model or token usage.",
   TOKEN_CAP_EXCEEDED:"Provider reported output tokens above the configured cap.",
   INVALID_AGENT_PLAN:"Planner selected missing, duplicate or unauthorized specialists.",
@@ -104,6 +105,7 @@ export async function executeV31({state,registry,test,key,checkpoint,transportFa
   async function wave(specs){
     const prepared=specs.map(spec=>{
       const d=directive(registry,spec.agent,req.project,req.execution_mode,spec.phase);
+      try{validate(d.inputSchema,spec.input)}catch{fail("INVALID_PHASE_INPUT")}
       const payload={model:state.model_id,instructions:d.instructions,input:JSON.stringify(spec.input),store:false,max_output_tokens:b.max_output_tokens_per_call,metadata:{protocol:"3.1",agent:spec.agent,phase:spec.phase,session:state.trace_id,project:req.project,execution_mode:req.execution_mode,directive_hash:d.hash,directive_version:d.version,round:String(spec.round)}};
       return {spec,d,payload,bytes:Buffer.byteLength(JSON.stringify(payload))};
     });

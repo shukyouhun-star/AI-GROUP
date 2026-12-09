@@ -28,7 +28,7 @@ export function startWorker(agent){
       }
       process.send({ok:true,response},()=>process.disconnect());
     }catch(e){
-      const error=/^(WRONG_AGENT_OR_PAYLOAD|HTTP_[0-9]{3}|TIMEOUT|NETWORK_ERROR|DIRECTIVE_HASH_MISMATCH|DIRECTIVE_CONTEXT_INVALID|WORKER_FAILED)$/.test(e?.message)?e.message:"WORKER_FAILED";
+      const error=/^(WRONG_AGENT_OR_PAYLOAD|HTTP_[0-9]{3}|TIMEOUT|NETWORK_ERROR|DIRECTIVE_HASH_MISMATCH|DIRECTIVE_CONTEXT_INVALID|INVALID_PHASE_INPUT|WORKER_FAILED)$/.test(e?.message)?e.message:"WORKER_FAILED";
       process.send({ok:false,error,providerRequestId:e?.providerRequestId??null},()=>{if(process.connected)process.disconnect()});
     }
   });

@@ -5,6 +5,9 @@ import {mkdtemp,rm,chmod,readFile,writeFile,stat,cp} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {once} from "node:events";
+import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {processTransport} from "./process-transport.mjs";
 import {makeGateway} from "./gateway.mjs";
 import {loadRegistry,directive} from "./registry.mjs";
 import {validate} from "./schema.mjs";
@@ -159,4 +162,24 @@ test("persistent v2 job limit survives gateway restart",async()=>{
   const h=await harness(1);
   try{await h.start();assert.equal((await h.request("/v2/run",mk("#A")))[0],200);await h.stop();await h.start();assert.equal((await h.request("/v2/run",mk("#B")))[0],429)}
   finally{await h.close()}
+});
+
+test("phase request schemas and worker-side effective directive enforcement",async()=>{
+  const registry=await loadRegistry(),d=directive(registry,"C","generic","DIRECT","DIRECT");
+  const valid={task:"synthetic",assignment:{agent_id:"C",objective:"review",depends_on:[]}};
+  validate(d.inputSchema,valid);assert.throws(()=>validate(d.inputSchema,{...valid,extra:"not permitted"}),/SCHEMA_INVALID/);
+  assert.throws(()=>validate("qc2_input",{task:"x",target_agent_id:"C"}),/SCHEMA_INVALID/);
+  const transport=processTransport({test:true,withReceipt:true});
+  const payload={model:"mock",instructions:d.instructions,input:JSON.stringify(valid),store:false,max_output_tokens:1800,metadata:{protocol:"3.1",agent:"C",phase:"DIRECT",session:randomUUID(),project:"generic",execution_mode:"DIRECT",directive_hash:d.hash,directive_version:d.version,round:"1"}};
+  await assert.rejects(transport({...payload,metadata:{...payload.metadata,directive_hash:"0".repeat(64)}}),/DIRECTIVE_HASH_MISMATCH/);
+  await assert.rejects(transport({...payload,input:JSON.stringify({...valid,assignment:{...valid.assignment,agent_id:"F"}})}),/INVALID_PHASE_INPUT/);
+  const result=await transport(payload);assert.ok(result.processId>0);assert.match(result.response.id,/^mock-/);
+});
+test("live CLI preflight fails closed without explicit approval, key or model",()=>{
+  const script=fileURLToPath(new URL("./gateway-v31-live.mjs",import.meta.url));
+  for(const [env,code] of [[{},"EXPLICIT_BILLABLE_AUTHORIZATION_REQUIRED"],[{ARI_ALLOW_BILLABLE:"YES"},"OPENAI_API_KEY_REQUIRED"],[{ARI_ALLOW_BILLABLE:"YES",OPENAI_API_KEY:"synthetic-not-a-real-key"},"OPENAI_MODEL_REQUIRED"]]){
+    const result=spawnSync(process.execPath,[script,"direct-c"],{env,encoding:"utf8",timeout:10000});
+    assert.equal(result.status,2);const log=JSON.parse(result.stdout.trim());
+    assert.equal(log.result,"LIVE_SMOKE_BLOCKED_OR_FAILED");assert.equal(log.error,code);
+  }
 });

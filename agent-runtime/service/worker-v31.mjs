@@ -1,5 +1,6 @@
 import {randomUUID} from "node:crypto";
 import {loadRegistry,directive} from "./registry.mjs";
+import {validate} from "./schema.mjs";
 
 const safeId=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,200}$/.test(v)?v:null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -37,6 +38,10 @@ export async function runV31Worker(agent,payload){
   const r=await loadRegistry();
   const d=directive(r,agent,m.project,m.execution_mode,phase);
   if(m.directive_version!==d.version||m.directive_hash!==d.hash||payload.instructions!==d.instructions)throw Error("DIRECTIVE_HASH_MISMATCH");
+  try{
+    const input=JSON.parse(payload.input);validate(d.inputSchema,input);
+    if(["DIRECT","PRIMARY"].includes(phase)&&input.assignment.agent_id!==agent||phase==="QC1"&&input.target_agent_id!==agent||phase==="QC2"&&input.target_agent_id===agent||phase==="COLLAB_SYNTHESIS"&&!input.agent_ids.includes(agent))throw Error("PHASE_AGENT_MISMATCH");
+  }catch{throw Error("INVALID_PHASE_INPUT")}
   if(process.env.ARI_INTERNAL_TEST==="1")return mock(agent,payload);
   const key=process.env.OPENAI_API_KEY;
   if(!key||key!==key.trim())throw Error("WORKER_FAILED");

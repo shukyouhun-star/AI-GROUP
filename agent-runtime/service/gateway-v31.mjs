@@ -36,7 +36,7 @@ export async function makeV31Handler({dir,model,key,test,maxJobs,lock,body}){
   return async function handle(req,res){
     try{
       if(req.method==="GET"&&req.url==="/v2/agents")return send(res,200,{...registryView(registry),mode:test?"test":"live",api_connection:"NOT_VERIFIED_BY_REGISTRY"});
-      const schemaMatch=/^\/v2\/schemas\/([a-z]+)$/.exec(req.url??"");
+      const schemaMatch=/^\/v2\/schemas\/([a-z_]+)$/.exec(req.url??"");
       if(req.method==="GET"&&schemaMatch&&Object.hasOwn(schemas,schemaMatch[1]))return send(res,200,schemas[schemaMatch[1]]);
       const match=/^\/v2\/runs\/([0-9a-f-]+)$/.exec(req.url??"");
       if(req.method==="GET"&&match&&uuid.test(match[1])){

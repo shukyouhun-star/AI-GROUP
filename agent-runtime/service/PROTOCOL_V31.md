@@ -4,11 +4,11 @@
 This release candidate preserves the eight A-H operating-system process entry points and the 69-test baseline at commit 2554fc8fe5a28427f9a74d77ab1f4c0bbe803259. It adds a versioned /v2 API; the original /v1 routes and cycle-v2 CLI remain compatibility interfaces with their previous semantics. Use /v2 for the new directives, routing and audit requirements. The gateway is a single-owner, on-demand review service; workers terminate after each model request. It does not install model weights, web/shell/ML/broker tools, a persistent task scheduler, a multi-tenant authorization system, or an MCP adapter. Never interpret successful model responses as proof of external work, correct predictions, or production release.
 
 ## Source of truth
-- agent-runtime/directives/manifest.json: registry version and SHA-256 of each directive file. Startup and every v3.1 worker independently verify the manifest and active instructions against their trusted checkout.
+- agent-runtime/directives/manifest.json: registry version and SHA-256 of each directive file. Startup and every v3.1 worker independently verify the manifest and active instructions against their trusted checkout. The effective directive hash includes the actual composed instructions, phase output schema and phase input schema in addition to the versioned manifest.
 - directives/global.json, agents/A.json through H.json, projects/generic.json, prohorse.json, nq.json, modes.json: global > agent core > selected project > mode protocol > untrusted task context. User task and peer outputs are never promoted to system instructions.
 - AGENT_MASTER.md: generated from core directive content. The applied commit is the repository commit containing this file (git rev-parse HEAD); no self-referential SHA is embedded.
 - Add a project JSON and corresponding manifest hash to extend project knowledge; no core rewrite required. Pin the checkout/commit. Hashes detect drift against the versioned manifest, not a signature or defense against someone who can change both the manifest and code.
-- service/schemas/*.schema.json: standard draft 2020-12 JSON schemas for requests, phase responses and execution receipts; a fail-closed local validator implements the keywords actually used by these files.
+- service/schemas/*.schema.json: standard draft 2020-12 JSON schemas for external requests, phase inputs, phase responses and execution receipts; a fail-closed local validator implements the keywords actually used by these files.
 
 ## Routing
 | /v2 command | Execution | Requests per successful first round |
@@ -23,7 +23,7 @@ One selected specialist in H mode is cross-reviewed by H, not replaced by H. Wit
 Authorization: Bearer gateway token; Content-Type: application/json for POST.
 - GET /health — legacy process readiness only, not live API proof.
 - GET /v2/agents — registry version, hashes, agents, projects and tool permissions.
-- GET /v2/schemas/request, /review, /plan, /qc, /synthesis, /receipt — versioned schemas.
+- GET /v2/schemas/request, /review, /plan, /qc, /synthesis, /receipt, /direct_input, /plan_input, /primary_input, /qc1_input, /qc2_input, /synthesis_input — versioned schemas.
 - POST /v2/run — synchronous execution; task_id is a caller-generated UUID (idempotency key). Omit command for H mode. 
 - GET /v2/runs/{task_id} — private persisted status/result. Each model call has its own execution_id and actual child PID; trace_id correlates the task. Input/output/final report references are JSON pointers within the private task receipt.
 Same task_id + normalized request returns existing result without new model calls, including after restart; different request or test/live mode conflicts (409). One active job at a time across /v1 and /v2 (409 BUSY); /v2 persistent state-directory job count limit (429 JOB_LIMIT). UUID reservation is created before paid work. Interrupted RUNNING records are exposed as BLOCKED and require manual reconciliation, never automatic paid replay. Checkpoint writes use private temporary files and atomic rename; this is not a replicated database or a guaranteed power-loss-safe transaction system. Single process/owner only; do not share state across concurrent gateway instances.
