@@ -1,0 +1,19 @@
+{
+  "version": "3.1.0",
+  "algorithm": "sha256",
+  "files": {
+    "global.json": "4893c6058338beab8740939587d03af404f1550c07b2ef50ed70db566afa6f71",
+    "modes.json": "93d60904d07aaf168071f1f33f3d6624c83913863d20801b9b170b4c895e9ab5",
+    "projects/generic.json": "23af5d8baa46d6c524ed5de58c8e723e7469683215d23cec1eb0c7f54ebf4884",
+    "projects/prohorse.json": "26b1657420c0eb8d626cce64b1dfcf4eb2a01f2b50b40996855a1cbaadefbf98",
+    "projects/nq.json": "0f14653b54ee592f3707335bc480ff716465d081e2197d5c5fbc92e3edb9195f",
+    "agents/A.json": "96b09c9f2751a7aac00b5114a6b3f1fc27cbcaca111b959bf41ec5c72047cb85",
+    "agents/B.json": "e469afeac081b99724ac6efae147527d289e7f32f0b54cc172d944e7c71a5698",
+    "agents/C.json": "9437143661e66c4aba7d66c1c407efab0b544de2e8db4937cfc6db422284c6d2",
+    "agents/D.json": "9d38ac23e231ea3ae3cda1035ebf768a43ce05a6cfc22658e3c9745347ae1453",
+    "agents/E.json": "897bbda7b7ee614f68c6049beb2c8460c2e2443e3b74734d4a3f07e8ad18d2de",
+    "agents/F.json": "4018a1287ee3755443fe4755b7be50f750c676dec20a72f4a4f030cb3a093cd3",
+    "agents/G.json": "fef128980e3943946df6b849ea7abf66143017fc7bb8854a3963c40ef24cbb5f",
+    "agents/H.json": "fb0e1c91637a555f3635e7a8097d40e5597e0a68625e555d03433d209ac440bc"
+  }
+}

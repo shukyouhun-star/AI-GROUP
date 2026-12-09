@@ -1,11 +1,17 @@
 import {randomUUID} from "node:crypto";
 import {makeTransport} from "../runtime.mjs";
+import {runV31Worker} from "./worker-v31.mjs";
 
 // One IPC request per child process. No inbound public network listener or shell.
 export function startWorker(agent){
   if(!/^[A-H]$/.test(agent)||!process.send)throw Error("IPC_REQUIRED");
   process.once("message",async payload=>{
     try{
+      if(payload?.metadata?.protocol==="3.1"){
+        const result=await runV31Worker(agent,payload);
+        process.send({ok:true,...result},()=>{if(process.connected)process.disconnect()});
+        return;
+      }
       if(payload?.metadata?.agent!==agent||typeof payload.model!=="string"||
          payload.store!==false||payload.max_output_tokens!==1800||
          typeof payload.instructions!=="string"||typeof payload.input!=="string"||
@@ -22,8 +28,8 @@ export function startWorker(agent){
       }
       process.send({ok:true,response},()=>process.disconnect());
     }catch(e){
-      const error=/^(WRONG_AGENT_OR_PAYLOAD|HTTP_[0-9]{3}|TIMEOUT|NETWORK_ERROR)$/.test(e?.message)?e.message:"WORKER_FAILED";
-      process.send({ok:false,error},()=>process.disconnect());
+      const error=/^(WRONG_AGENT_OR_PAYLOAD|HTTP_[0-9]{3}|TIMEOUT|NETWORK_ERROR|DIRECTIVE_HASH_MISMATCH|DIRECTIVE_CONTEXT_INVALID|WORKER_FAILED)$/.test(e?.message)?e.message:"WORKER_FAILED";
+      process.send({ok:false,error,providerRequestId:e?.providerRequestId??null},()=>{if(process.connected)process.disconnect()});
     }
   });
 }

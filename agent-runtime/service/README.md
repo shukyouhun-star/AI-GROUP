@@ -18,3 +18,7 @@ The tests launch real local HTTP and child processes, with synthetic mock respon
 ## Acceptance
 - Per-agent process tests, HTTP auth, parallel subset and full H, failure isolation, persistent receipts: CI mock evidence.
 - Actual AI responses and model access, TLS/host hardening, role tools, persistent autonomous job scheduling, ChatGPT connector and cross-session live invocation: NOT VERIFIED until actual deployment evidence.
+
+
+## New versioned API
+See [PROTOCOL_V31.md](PROTOCOL_V31.md) for the 3.1 directives registry, /v2 routes, receipt schema, selected/H orchestration, live verification and deployment blockers. The original /v1 behavior above is retained as a legacy compatibility interface.

@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    "Use only the selected project's explicit inputs; do not infer unrelated project history.",
+    "Define acceptance criteria and reproducible validation before recommendations."
+  ]
+}

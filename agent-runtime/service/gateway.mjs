@@ -6,6 +6,7 @@ import {fileURLToPath} from "node:url";
 import {roles,runCycle} from "../cycle-v2.mjs";
 import {parseRoute,invokeAgents} from "../route-cli.mjs";
 import {processTransport} from "./process-transport.mjs";
+import {makeV31Handler} from "./gateway-v31.mjs";
 const root=fileURLToPath(new URL("../../",import.meta.url));
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const json=(res,status,obj)=>{res.writeHead(status,{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});res.end(JSON.stringify(obj));};
@@ -26,11 +27,13 @@ export async function makeGateway({token,model,key,stateDir,test=false,maxJobs=1
   if(!rel||(!isAbsolute(rel)&&rel!==".."&&!rel.startsWith(".."+sep)))invalid("PRIVATE_STATE_OUTSIDE_REPOSITORY");
   const st=await stat(dir);if(!st.isDirectory()||(st.mode&0o077)!==0||(process.getuid&&st.uid!==process.getuid()))invalid("PRIVATE_STATE_DIR_REQUIRED");
   const transport=processTransport({test,key});
-  let busy=false,used=0;
+  const lock={busy:false};let used=0;
+  const v31=await makeV31Handler({dir,model,key,test,maxJobs,lock,body});
   const server=createServer(async(req,res)=>{
     try{
       if(!equal(req.headers.authorization??"","Bearer "+token))return json(res,401,{error:"UNAUTHORIZED"});
-      if(req.method==="GET"&&req.url==="/health")return json(res,200,{status:"READY",mode:test?"test":"live",agents:[..."ABCDEFGH"],busy,jobsRemaining:maxJobs-used,apiConnection:"NOT_VERIFIED_BY_HEALTH"});
+      if(req.url?.startsWith("/v2/"))return await v31(req,res);
+      if(req.method==="GET"&&req.url==="/health")return json(res,200,{status:"READY",mode:test?"test":"live",agents:[..."ABCDEFGH"],busy:lock.busy,jobsRemaining:maxJobs-used,apiConnection:"NOT_VERIFIED_BY_HEALTH"});
       const match=/^\/v1\/runs\/([0-9a-f-]+)$/.exec(req.url??"");
       if(req.method==="GET"&&match&&uuid.test(match[1])){
         try{return json(res,200,JSON.parse(await readFile(resolve(dir,match[1]+".json"),"utf8")))}catch(e){return json(res,e.code==="ENOENT"?404:500,{error:e.code==="ENOENT"?"NOT_FOUND":"RECEIPT_READ_FAILED"})}
@@ -43,9 +46,9 @@ export async function makeGateway({token,model,key,stateDir,test=false,maxJobs=1
       if(!full)parseRoute(command);
       if(b.issues!==undefined&&!full)invalid("ISSUES_REQUIRE_H");
       if(full&&b.issues!==undefined&&(!Array.isArray(b.issues)||b.issues.length>30||new Set(b.issues.map(x=>x?.id)).size!==b.issues.length||b.issues.some(x=>!x||typeof x.id!=="string"||!/^[A-Z][A-Z0-9_-]{1,39}$/.test(x.id)||!Object.hasOwn(roles,x.owner)||typeof x.title!=="string"||!x.title.trim()||x.title.length>240)))invalid("INVALID_ISSUES");
-      if(busy)return json(res,409,{error:"BUSY"});
+      if(lock.busy)return json(res,409,{error:"BUSY"});
       if(used>=maxJobs)return json(res,429,{error:"JOB_LIMIT"});
-      busy=true;
+      lock.busy=true;
       const sessionId=randomUUID(),mode=test?"test":"live",path=resolve(dir,sessionId+".json");
       try{
         await writeFile(path,JSON.stringify({sessionId,mode,status:"RUNNING",release:"BLOCKED_EXTERNAL_EVIDENCE_AND_APPROVAL"}),{flag:"wx",mode:0o600});
@@ -56,7 +59,7 @@ export async function makeGateway({token,model,key,stateDir,test=false,maxJobs=1
         }catch{result={sessionId,mode,status:"BLOCKED",error:"RUN_FAILED",release:"BLOCKED_EXTERNAL_EVIDENCE_AND_APPROVAL"}}
         const tmp=path+".tmp";await writeFile(tmp,JSON.stringify(result),{flag:"wx",mode:0o600});await rename(tmp,path);
         return json(res,200,result);
-      }finally{busy=false}
+      }finally{lock.busy=false}
     }catch(e){if(!res.destroyed&&!res.headersSent)json(res,/^(INVALID_REQUEST|INVALID_ROUTE|DUPLICATE_AGENT|JSON_REQUIRED|BODY_TOO_LARGE|INVALID_JSON|INVALID_ISSUES|ISSUES_REQUIRE_H)$/.test(e?.message)?400:500,{error:/^(INVALID_REQUEST|INVALID_ROUTE|DUPLICATE_AGENT|JSON_REQUIRED|BODY_TOO_LARGE|INVALID_JSON|INVALID_ISSUES|ISSUES_REQUIRE_H)$/.test(e?.message)?e.message:"GATEWAY_FAILED"});}
   });
   server.requestTimeout=30000;server.headersTimeout=10000;

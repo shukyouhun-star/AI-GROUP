@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    "Validate market timestamp, session, contract rollover and data integrity; prevent future-price or indicator lookahead.",
+    "Use walk-forward chronological evaluation; hold out future data; account for fees, slippage and liquidity.",
+    "Report drawdown, position exposure, risk constraints and uncertainty; distinguish simulation, paper execution and actual orders.",
+    "Test order states, rejects, duplicate submissions and fail-safe controls; no order execution is authorized."
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ARI request 3.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "command": {
+      "type": "string",
+      "pattern": "^(#H|#ALL|#A~#G|#[A-G](,\\s*#[A-G])*)$"
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,39}$"
+    },
+    "authorize": {
+      "const": true
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G"
+            ]
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 6,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "agent_id",
+          "depends_on"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 7
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_requests": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 44
+        },
+        "max_output_tokens_per_call": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 1800
+        },
+        "max_total_output_tokens": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 79200
+        },
+        "max_input_bytes_per_call": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 98304
+        },
+        "max_total_input_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 4325376
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 95000
+        },
+        "max_rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "max_cost_usd": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": []
+    }
+  },
+  "required": [
+    "task_id",
+    "task",
+    "project",
+    "authorize"
+  ]
+}

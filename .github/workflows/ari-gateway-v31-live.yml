@@ -1,0 +1,42 @@
+name: ARI Gateway 3.1 live verification
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: 'Synthetic verification through actual Gateway /v2 API'
+        type: choice
+        options: [direct-c, direct-f, orchestration]
+        required: true
+        default: direct-c
+      authorize_live:
+        description: 'Authorize billable API calls (direct 1, H up to 23)'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ari-manual-smoke
+  cancel-in-progress: false
+jobs:
+  live:
+    if: ${{ inputs.authorize_live && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: ari-live-smoke
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Run mock and integration tests before billable calls
+        run: node --test agent-runtime/service/gateway-v31.test.mjs
+      - name: Authorized live Gateway verification
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          ARI_ALLOW_BILLABLE: 'YES'
+          ARI_SCENARIO: ${{ inputs.scenario }}
+        run: node agent-runtime/service/gateway-v31-live.mjs "$ARI_SCENARIO"
